@@ -1,0 +1,163 @@
+{
+  "type": "AdaptiveCard",
+  "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+  "version": "1.5",
+  "body": [
+    {
+      "type": "TextBlock",
+      "text": "Grafana panel settings",
+      "weight": "Bolder",
+      "wrap": true
+    },
+    {
+      "type": "TextBlock",
+      "$when": "${hasErrors}",
+      "text": "${errors}",
+      "color": "Attention",
+      "wrap": true
+    },
+    {
+      "type": "Input.Text",
+      "id": "grafanaUrl",
+      "label": "Grafana URL",
+      "placeholder": "https://grafana.example.com",
+      "style": "Url",
+      "value": "${grafanaUrl}",
+      "isRequired": true
+    },
+    {
+      "type": "Input.Text",
+      "id": "apiToken",
+      "label": "API token",
+      "placeholder": "${tokenHint}",
+      "style": "Password"
+    },
+    {
+      "type": "Input.Text",
+      "id": "dashboardUid",
+      "label": "Dashboard UID",
+      "placeholder": "From the dashboard URL: /d/<uid>/...",
+      "value": "${dashboardUid}",
+      "isRequired": true
+    },
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "items": [
+            {
+              "type": "Input.Text",
+              "id": "panelId",
+              "label": "Panel ID",
+              "value": "${panelId}",
+              "isRequired": true,
+              "regex": "^[0-9]+$",
+              "errorMessage": "Enter a whole number."
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "items": [
+            {
+              "type": "Input.Text",
+              "id": "orgId",
+              "label": "Org ID",
+              "value": "${orgId}",
+              "regex": "^[0-9]+$",
+              "errorMessage": "Enter a whole number."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ColumnSet",
+      "columns": [
+        {
+          "type": "Column",
+          "width": "stretch",
+          "items": [
+            {
+              "type": "Input.ChoiceSet",
+              "id": "from",
+              "label": "Time range",
+              "value": "${from}",
+              "choices": [
+                {
+                  "title": "Last 15 minutes",
+                  "value": "now-15m"
+                },
+                {
+                  "title": "Last 1 hour",
+                  "value": "now-1h"
+                },
+                {
+                  "title": "Last 6 hours",
+                  "value": "now-6h"
+                },
+                {
+                  "title": "Last 24 hours",
+                  "value": "now-24h"
+                },
+                {
+                  "title": "Last 7 days",
+                  "value": "now-7d"
+                },
+                {
+                  "title": "Last 30 days",
+                  "value": "now-30d"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "Column",
+          "width": "stretch",
+          "items": [
+            {
+              "type": "Input.ChoiceSet",
+              "id": "theme",
+              "label": "Theme",
+              "value": "${theme}",
+              "choices": [
+                {
+                  "title": "Dark",
+                  "value": "dark"
+                },
+                {
+                  "title": "Light",
+                  "value": "light"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "Input.Text",
+      "id": "refreshMinutes",
+      "label": "Refresh every (minutes)",
+      "value": "${refreshMinutes}",
+      "regex": "^[0-9]+$",
+      "errorMessage": "Enter a whole number."
+    }
+  ],
+  "actions": [
+    {
+      "type": "Action.Execute",
+      "title": "Save",
+      "verb": "save"
+    },
+    {
+      "type": "Action.Execute",
+      "title": "Cancel",
+      "verb": "cancel"
+    }
+  ]
+}

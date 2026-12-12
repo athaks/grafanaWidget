@@ -1,0 +1,15 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/GrafanaWidget.Core/GrafanaWidget.Core.csproj" />
+    <Project Path="src/GrafanaWidget/GrafanaWidget.csproj">
+      <Deploy />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GrafanaWidget.Core.Tests/GrafanaWidget.Core.Tests.csproj" />
+  </Folder>
+</Solution>
