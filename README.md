@@ -15,9 +15,40 @@ Pin any Grafana dashboard panel to the Windows 11 Widgets Board. Each widget ren
 
 - Windows 11 with the Widgets Board
 - [.NET 10 SDK](https://dotnet.microsoft.com/download) and Visual Studio 2022+ with the Windows App SDK / MSIX tooling
-- A Grafana instance with the [Grafana Image Renderer](https://grafana.com/grafana/plugins/grafana-image-renderer/)
-  plugin or service, and a [service account token](https://grafana.com/docs/grafana/latest/administration/service-accounts/)
-  with at least the *Viewer* role (or anonymous access)
+- A Grafana server set up as described in [Grafana server requirements](#grafana-server-requirements)
+
+## Grafana server requirements
+
+The widget only talks to Grafana's HTTP API; nothing is installed on the server besides the image renderer.
+
+1. **Grafana 9.1 or newer** (service accounts were introduced in 9.1; older versions can use legacy API keys).
+2. **Image rendering**: install the [Grafana Image Renderer](https://grafana.com/grafana/plugins/grafana-image-renderer/),
+   either as a plugin (`grafana cli plugins install grafana-image-renderer`, then restart Grafana) or as a remote
+   service (e.g. the `grafana/grafana-image-renderer` Docker image) configured in `grafana.ini`:
+
+   ```ini
+   [rendering]
+   server_url = http://renderer:8081/render
+   callback_url = http://grafana:3000/
+   ```
+
+   Verify it works by using the panel's share menu to open a rendered image (direct link to a PNG).
+   The renderer runs headless Chromium, so make sure the host has enough memory and CPU for it.
+3. **Authentication**, one of:
+   - a [service account](https://grafana.com/docs/grafana/latest/administration/service-accounts/) token with
+     at least the **Viewer** role in the org, with view access to the dashboard's folder (recommended); or
+   - [anonymous access](https://grafana.com/docs/grafana/latest/setup-grafana/configure-security/configure-authentication/#anonymous-authentication)
+     enabled for the org containing the dashboard (leave the token empty).
+
+   If Grafana is behind a reverse proxy or SSO gateway, it must pass the `Authorization: Bearer <token>` header
+   through and must not redirect API requests to a login page.
+4. **Network access**: the server must be reachable from the Windows PC over HTTP or HTTPS at the configured URL.
+   For HTTPS, the certificate must be trusted by Windows (self-signed certificates must be added to the
+   trusted root store). If Grafana is served from a sub-path, set `root_url`/`serve_from_sub_path` in `grafana.ini`
+   and include the sub-path in the widget's Grafana URL.
+5. **Endpoints used** (the token needs access to these):
+   - `GET /render/d-solo/<dashboard-uid>/_?panelId=…&orgId=…&from=…&to=…&width=…&height=…&theme=…` (panel image)
+   - `GET /api/dashboards/uid/<dashboard-uid>` (panel title)
 
 ## Project layout
 
