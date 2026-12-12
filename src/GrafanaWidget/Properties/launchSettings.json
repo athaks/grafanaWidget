@@ -1,0 +1,7 @@
+{
+  "profiles": {
+    "GrafanaWidget (Package)": {
+      "commandName": "MsixPackage"
+    }
+  }
+}

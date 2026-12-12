@@ -20,6 +20,8 @@
     <AppxBundle>Never</AppxBundle>
     <!-- Allows restoring/compiling on non-Windows machines (e.g. CI); packaging still requires Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- Enables Deploy / Package and Publish in Visual Studio. -->
+    <HasPackageAndPublishMenu>true</HasPackageAndPublishMenu>
   </PropertyGroup>
 
   <ItemGroup>

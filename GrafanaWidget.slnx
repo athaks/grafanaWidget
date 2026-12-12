@@ -4,12 +4,18 @@
     <Platform Name="ARM64" />
   </Configurations>
   <Folder Name="/src/">
-    <Project Path="src/GrafanaWidget.Core/GrafanaWidget.Core.csproj" />
+    <Project Path="src/GrafanaWidget.Core/GrafanaWidget.Core.csproj">
+      <Platform Project="Any CPU" />
+    </Project>
     <Project Path="src/GrafanaWidget/GrafanaWidget.csproj">
+      <Platform Solution="*|x64" Project="x64" />
+      <Platform Solution="*|ARM64" Project="ARM64" />
       <Deploy />
     </Project>
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/GrafanaWidget.Core.Tests/GrafanaWidget.Core.Tests.csproj" />
+    <Project Path="tests/GrafanaWidget.Core.Tests/GrafanaWidget.Core.Tests.csproj">
+      <Platform Project="Any CPU" />
+    </Project>
   </Folder>
 </Solution>
