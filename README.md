@@ -21,19 +21,34 @@ Pin any Grafana dashboard panel to the Windows 11 Widgets Board. Each widget ren
 
 The widget only talks to Grafana's HTTP API; nothing is installed on the server besides the image renderer.
 
-1. **Grafana 9.1 or newer** (service accounts were introduced in 9.1; older versions can use legacy API keys).
-2. **Image rendering**: install the [Grafana Image Renderer](https://grafana.com/grafana/plugins/grafana-image-renderer/),
-   either as a plugin (`grafana cli plugins install grafana-image-renderer`, then restart Grafana) or as a remote
-   service (e.g. the `grafana/grafana-image-renderer` Docker image) configured in `grafana.ini`:
+Reference setup: **Grafana 13.4** installed from the RPM package (`grafana-13.4.0-1.x86_64`). Paths and commands
+below assume that layout (`/etc/grafana/grafana.ini`, systemd unit `grafana-server`, default port `3000`).
+
+1. **Grafana 9.1 or newer** (service accounts were introduced in 9.1); 13.4 meets this.
+2. **Image rendering service**: run the [Grafana Image Renderer](https://grafana.com/docs/grafana/latest/setup-grafana/image-rendering/)
+   as a separate service. The old `grafana-image-renderer` *plugin* is deprecated and no longer updated, so don't
+   install it on Grafana 13. On the Grafana host, for example with Docker or Podman:
+
+   ```bash
+   docker run -d --name grafana-image-renderer --restart unless-stopped --network host \
+     -e AUTH_TOKEN=<random-secret> grafana/grafana-image-renderer:latest
+   ```
+
+   Then point Grafana at it in `/etc/grafana/grafana.ini` and restart (`sudo systemctl restart grafana-server`):
 
    ```ini
    [rendering]
-   server_url = http://renderer:8081/render
-   callback_url = http://grafana:3000/
+   ; renderer service (listens on port 8081 by default)
+   server_url = http://localhost:8081/render
+   ; how the renderer reaches Grafana; must match http_port/root_url
+   callback_url = http://localhost:3000/
+   ; must match the renderer's AUTH_TOKEN
+   renderer_token = <random-secret>
    ```
 
-   Verify it works by using the panel's share menu to open a rendered image (direct link to a PNG).
-   The renderer runs headless Chromium, so make sure the host has enough memory and CPU for it.
+   Verify it works by using the panel's share menu to open a rendered image (direct link to a PNG), or check
+   `/var/log/grafana/grafana.log` for rendering errors. The renderer runs headless Chromium, so make sure the host
+   has enough memory and CPU for it. Only the latest renderer version is supported, so keep the image updated.
 3. **Authentication**, one of:
    - a [service account](https://grafana.com/docs/grafana/latest/administration/service-accounts/) token with
      at least the **Viewer** role in the org, with view access to the dashboard's folder (recommended); or
@@ -42,7 +57,9 @@ The widget only talks to Grafana's HTTP API; nothing is installed on the server 
 
    If Grafana is behind a reverse proxy or SSO gateway, it must pass the `Authorization: Bearer <token>` header
    through and must not redirect API requests to a login page.
-4. **Network access**: the server must be reachable from the Windows PC over HTTP or HTTPS at the configured URL.
+4. **Network access**: the server must be reachable from the Windows PC over HTTP or HTTPS at the configured URL
+   (with the default RPM install, open port 3000, e.g. `sudo firewall-cmd --permanent --add-port=3000/tcp && sudo firewall-cmd --reload`).
+   The renderer port (8081) only needs to be reachable from Grafana, not from the PC.
    For HTTPS, the certificate must be trusted by Windows (self-signed certificates must be added to the
    trusted root store). If Grafana is served from a sub-path, set `root_url`/`serve_from_sub_path` in `grafana.ini`
    and include the sub-path in the widget's Grafana URL.
